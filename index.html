@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hugo Lopes · Data Science & Management</title>
+<meta name="description" content="Pergunte ao assistente com IA sobre o percurso, os projetos e a disponibilidade do Hugo Lopes.">
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --card: #ffffff;
+    --ink: #1c1d21;
+    --muted: #63666e;
+    --line: #e4e2dc;
+    --accent: #1f5c4a;
+    --accent-soft: #e5efeb;
+    --user: #1f5c4a;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 28px 18px 40px; }
+
+  /* Topo */
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  h1 { font-size: 30px; margin: 0; letter-spacing: -0.5px; }
+  .subtitle { color: var(--muted); margin: 4px 0 0; font-size: 15px; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex-shrink: 0; }
+  .lang button {
+    border: 0; background: transparent; padding: 6px 12px; font-size: 13px; cursor: pointer; color: var(--muted);
+  }
+  .lang button.on { background: var(--ink); color: #fff; }
+
+  .status {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 14px;
+    background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 600;
+    padding: 6px 12px; border-radius: 999px;
+  }
+  .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .fact {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 6px 10px; font-size: 13.5px;
+  }
+  .fact b { font-weight: 650; }
+
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .links a {
+    text-decoration: none; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 10px;
+    border: 1px solid var(--line); color: var(--ink); background: var(--card);
+  }
+  .links a.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* Cartão do chat */
+  .panel {
+    margin-top: 24px; background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .tabs { display: flex; border-bottom: 1px solid var(--line); }
+  .tabs button {
+    flex: 1; border: 0; background: transparent; padding: 13px; font-size: 14.5px; font-weight: 600;
+    color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+  }
+  .tabs button.on { color: var(--ink); border-bottom-color: var(--accent); }
+
+  .messages { padding: 18px; min-height: 260px; max-height: 58vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; font-size: 15px; white-space: normal; word-wrap: break-word; }
+  .msg.bot { background: #f2f1ed; align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.user { background: var(--user); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg.error { background: #fbeceb; color: #7a2b25; align-self: flex-start; }
+  .msg p { margin: 0 0 8px; } .msg p:last-child { margin-bottom: 0; }
+  .msg ul { margin: 4px 0 8px; padding-left: 20px; } .msg li { margin: 2px 0; }
+  .typing span { display: inline-block; width: 7px; height: 7px; margin: 0 2px; border-radius: 50%; background: #9a9ca3; animation: b 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .15s; } .typing span:nth-child(3) { animation-delay: .3s; }
+  @keyframes b { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+
+  .suggestions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 14px; }
+  .suggestions button {
+    border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 12px;
+    font-size: 13.5px; cursor: pointer; color: var(--ink);
+  }
+  .suggestions button:hover { border-color: var(--accent); color: var(--accent); }
+
+  .composer { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+  .composer input {
+    flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 15px; outline: none;
+  }
+  .composer input:focus, textarea:focus { border-color: var(--accent); }
+  .btn {
+    border: 0; background: var(--accent); color: #fff; font-weight: 600; font-size: 15px;
+    padding: 0 18px; border-radius: 10px; cursor: pointer;
+  }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  .job { padding: 18px; display: none; }
+  .job p { margin: 0 0 10px; color: var(--muted); font-size: 14.5px; }
+  textarea {
+    width: 100%; min-height: 180px; border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+    font: inherit; font-size: 14.5px; resize: vertical; outline: none;
+  }
+  .job .btn { margin-top: 10px; padding: 11px 18px; }
+  .job .messages { padding: 18px 0 0; min-height: 0; max-height: none; }
+
+  .note { color: var(--muted); font-size: 12.5px; margin-top: 16px; text-align: center; }
+  .note a { color: inherit; }
+
+  @media (max-width: 560px) {
+    h1 { font-size: 25px; }
+    .messages { max-height: 52vh; min-height: 140px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <h1>Hugo Lopes</h1>
+      <p class="subtitle" data-t="subtitle"></p>
+    </div>
+    <div class="lang">
+      <button id="lang-pt" class="on" onclick="setLang('pt')">PT</button>
+      <button id="lang-en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+
+  <div class="status" data-t="status"></div>
+
+  <div class="facts" id="facts"></div>
+
+  <div class="links">
+    <a class="primary" href="cv.pdf" target="_blank" data-t="cv"></a>
+    <a href="https://www.linkedin.com/in/hugo-lopes-8872b5333" target="_blank">LinkedIn</a>
+    <a href="mailto:hugombclopes@gmail.com">Email</a>
+  </div>
+
+  <div class="panel">
+    <div class="tabs">
+      <button id="tab-chat" class="on" onclick="setTab('chat')" data-t="tabChat"></button>
+      <button id="tab-job" onclick="setTab('job')" data-t="tabJob"></button>
+    </div>
+
+    <div id="chat-view">
+      <div class="messages" id="messages"></div>
+      <div class="suggestions" id="suggestions"></div>
+      <form class="composer" onsubmit="sendQuestion(event)">
+        <input id="input" autocomplete="off" maxlength="1500">
+        <button class="btn" id="send" type="submit" data-t="send"></button>
+      </form>
+    </div>
+
+    <div class="job" id="job-view">
+      <p data-t="jobIntro"></p>
+      <textarea id="job-text" maxlength="8000"></textarea>
+      <button class="btn" id="job-send" onclick="sendJob()" data-t="jobSend"></button>
+      <div class="messages" id="job-result"></div>
+    </div>
+  </div>
+
+  <p class="note" data-t="note"></p>
+</div>
+
+<script>
+const EMAIL = "hugombclopes@gmail.com";
+
+const T = {
+  pt: {
+    subtitle: "Data Science & Management · Universidade Europeia · 3.º ano",
+    status: "Disponível para estágio a partir de 5 de janeiro de 2027 · tempo inteiro · Lisboa / Setúbal",
+    facts: [
+      "<b>Média 16,75</b>/20",
+      "<b>CFA Research Challenge</b> · representa a universidade na fase nacional",
+      "<b>Python · SQL · Machine Learning</b>",
+      "<b>LLMs</b> · Groq · Ollama",
+    ],
+    cv: "Descarregar CV",
+    tabChat: "Perguntar ao assistente",
+    tabJob: "Analisar uma vaga",
+    send: "Enviar",
+    placeholder: "Escreva uma pergunta sobre o Hugo…",
+    welcome: "Olá! Sou um assistente com IA e conheço o percurso do Hugo: formação, projetos, competências e disponibilidade. O que gostaria de saber?",
+    suggestions: [
+      "Que projetos fez com machine learning?",
+      "O que fez no CFA Research Challenge?",
+      "Quando pode começar e em que regime?",
+      "Quais são as notas dele?",
+      "Que experiência profissional tem?",
+    ],
+    jobIntro: "Cole aqui a descrição da vaga. O assistente compara os requisitos com o percurso do Hugo, com os pontos fortes e também as lacunas.",
+    jobPlaceholder: "Cole aqui a descrição da vaga…",
+    jobSend: "Analisar compatibilidade",
+    errLimit: `O assistente atingiu o limite de pedidos por agora. Tente daqui a alguns minutos, ou contacte o Hugo diretamente: <a href="mailto:${EMAIL}">${EMAIL}</a>.`,
+    errService: `O assistente está temporariamente indisponível. Pode descarregar o CV acima ou contactar o Hugo: <a href="mailto:${EMAIL}">${EMAIL}</a>.`,
+    note: "Assistente com IA (modelo GPT-OSS 120B, via Groq) que responde só com base em informação dada por mim (Hugo). Pode cometer erros: para confirmar algo, contacte-me (Hugo) diretamente. Site construído por mim (Hugo) como projeto pessoal.",
+  },
+  en: {
+    subtitle: "Data Science & Management · Universidade Europeia · 3rd year",
+    status: "Available for an internship from 5 January 2027 · full time · Lisbon / Setúbal",
+    facts: [
+      "<b>GPA 16.75</b>/20",
+      "<b>CFA Research Challenge</b> · representing his university nationally",
+      "<b>Python · SQL · Machine Learning</b>",
+      "<b>LLMs</b> · Groq · Ollama",
+    ],
+    cv: "Download CV",
+    tabChat: "Ask the assistant",
+    tabJob: "Analyse a job",
+    send: "Send",
+    placeholder: "Ask a question about Hugo…",
+    welcome: "Hi! I'm an AI assistant and I know Hugo's background: education, projects, skills and availability. What would you like to know?",
+    suggestions: [
+      "Which machine learning projects has he done?",
+      "What did he do in the CFA Research Challenge?",
+      "When can he start, and on what basis?",
+      "What are his grades?",
+      "What work experience does he have?",
+    ],
+    jobIntro: "Paste the job description here. The assistant compares the requirements with Hugo's background, showing strengths and gaps.",
+    jobPlaceholder: "Paste the job description here…",
+    jobSend: "Analyse fit",
+    errLimit: `The assistant has reached its request limit for now. Please try again in a few minutes, or contact Hugo directly: <a href="mailto:${EMAIL}">${EMAIL}</a>.`,
+    errService: `The assistant is temporarily unavailable. You can download the CV above or contact Hugo: <a href="mailto:${EMAIL}">${EMAIL}</a>.`,
+    note: "AI assistant (GPT-OSS 120B model, via Groq) that answers only from information provided by me (Hugo). It can make mistakes: to confirm anything, contact me (Hugo) directly. Built by me (Hugo) as a personal project.",
+  },
+};
+
+let lang = "pt";
+let tab = "chat";
+let history = [];   // conversa enviada ao servidor
+let busy = false;
+
+const $ = (id) => document.getElementById(id);
+
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  $("lang-pt").classList.toggle("on", l === "pt");
+  $("lang-en").classList.toggle("on", l === "en");
+  document.querySelectorAll("[data-t]").forEach((el) => { el.innerHTML = T[l][el.dataset.t]; });
+  $("facts").innerHTML = T[l].facts.map((f) => `<span class="fact">${f}</span>`).join("");
+  $("input").placeholder = T[l].placeholder;
+  $("job-text").placeholder = T[l].jobPlaceholder;
+  renderSuggestions();
+  // Se a conversa ainda não começou, mostra a mensagem de boas-vindas na língua escolhida
+  if (history.length === 0) {
+    $("messages").innerHTML = "";
+    addMessage("bot", T[l].welcome, $("messages"));
+  }
+  try { localStorage.setItem("lang", l); } catch (e) {}
+}
+
+function setTab(t) {
+  tab = t;
+  $("tab-chat").classList.toggle("on", t === "chat");
+  $("tab-job").classList.toggle("on", t === "job");
+  $("chat-view").style.display = t === "chat" ? "block" : "none";
+  $("job-view").style.display = t === "job" ? "block" : "none";
+}
+
+function renderSuggestions() {
+  $("suggestions").innerHTML = "";
+  if (history.length > 0) return; // as sugestões só aparecem no início
+  T[lang].suggestions.forEach((q) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = q;
+    b.onclick = () => ask(q);
+    $("suggestions").appendChild(b);
+  });
+}
+
+// Converte o texto do modelo em HTML seguro (negrito, listas e parágrafos)
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function format(text) {
+  const lines = escapeHtml(text).split("\n");
+  let html = "", inList = false, para = [];
+  const flush = () => { if (para.length) { html += `<p>${para.join("<br>")}</p>`; para = []; } };
+  for (const raw of lines) {
+    const line = raw.trim();
+    const item = line.match(/^[-*•]\s+(.*)/) || line.match(/^\d+[.)]\s+(.*)/);
+    if (item) {
+      flush();
+      if (!inList) { html += "<ul>"; inList = true; }
+      html += `<li>${item[1]}</li>`;
+    } else {
+      if (inList) { html += "</ul>"; inList = false; }
+      if (line === "") flush(); else para.push(line.replace(/^#+\s*/, ""));
+    }
+  }
+  flush();
+  if (inList) html += "</ul>";
+  return html.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+}
+
+function addMessage(kind, text, box, isHtml = false) {
+  const div = document.createElement("div");
+  div.className = `msg ${kind}`;
+  if (kind === "user") div.textContent = text;
+  else div.innerHTML = isHtml ? text : format(text);
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+function addTyping(box) {
+  const div = document.createElement("div");
+  div.className = "msg bot typing";
+  div.innerHTML = "<span></span><span></span><span></span>";
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+async function callApi(payload) {
+  try {
+    const r = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (r.ok && data.resposta) return { ok: true, text: data.resposta };
+    return { ok: false, err: r.status === 429 ? "errLimit" : "errService" };
+  } catch (e) {
+    return { ok: false, err: "errService" };
+  }
+}
+
+function setBusy(b) {
+  busy = b;
+  $("send").disabled = b;
+  $("job-send").disabled = b;
+}
+
+async function ask(question) {
+  question = question.trim();
+  if (!question || busy) return;
+  setBusy(true);
+  const box = $("messages");
+  addMessage("user", question, box);
+  $("input").value = "";
+  $("suggestions").innerHTML = "";
+  const typing = addTyping(box);
+
+  const res = await callApi({ modo: "chat", mensagem: question, historico: history });
+  typing.remove();
+  if (res.ok) {
+    addMessage("bot", res.text, box);
+    history.push({ role: "user", content: question }, { role: "assistant", content: res.text });
+  } else {
+    addMessage("error", T[lang][res.err], box, true);
+  }
+  setBusy(false);
+  $("input").focus();
+}
+
+function sendQuestion(e) {
+  e.preventDefault();
+  ask($("input").value);
+}
+
+async function sendJob() {
+  const text = $("job-text").value.trim();
+  if (!text || busy) return;
+  setBusy(true);
+  const box = $("job-result");
+  box.innerHTML = "";
+  const typing = addTyping(box);
+  const res = await callApi({ modo: "vaga", mensagem: text });
+  typing.remove();
+  if (res.ok) addMessage("bot", res.text, box);
+  else addMessage("error", T[lang][res.err], box, true);
+  setBusy(false);
+}
+
+// Arranque: usa a língua guardada ou a do browser
+let start = "pt";
+try {
+  start = localStorage.getItem("lang") || ((navigator.language || "").toLowerCase().startsWith("pt") ? "pt" : "en");
+} catch (e) {}
+setLang(start === "en" ? "en" : "pt");
+setTab("chat");
+</script>
+</body>
+</html>

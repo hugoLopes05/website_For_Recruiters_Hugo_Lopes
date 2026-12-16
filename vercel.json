@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/chat.py": {
+      "includeFiles": "api/base_conhecimento.md"
+    }
+  }
+}
